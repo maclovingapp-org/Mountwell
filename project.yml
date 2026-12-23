@@ -1,0 +1,199 @@
+name: Mountwell
+options:
+  bundleIdPrefix: com.macloving
+  deploymentTarget:
+    macOS: "26.0"
+  createIntermediateGroups: true
+  developmentLanguage: en
+configFiles:
+  Debug: Config/Mountwell.xcconfig
+  Release: Config/Mountwell.xcconfig
+packages:
+  MountwellKit:
+    path: Packages/MountwellKit
+  # The shared Macloving kit (0.6.0): About window, onboarding template, updates. Referenced by
+  # its local checkout because the private GitHub repository can't be fetched from the command line here
+  # (see docs/DECISIONS.md); the release script builds on this Mac, where the path exists.
+  MaclovingKit:
+    url: https://github.com/maclovingapp-org/macloving-kit
+    from: 1.0.0
+settings:
+  base:
+    SWIFT_VERSION: "6.0"
+    SWIFT_STRICT_CONCURRENCY: complete
+    MACOSX_DEPLOYMENT_TARGET: "26.0"
+    ARCHS: arm64
+    ONLY_ACTIVE_ARCH: NO
+    ENABLE_HARDENED_RUNTIME: YES
+    DEAD_CODE_STRIPPING: YES
+    ENABLE_USER_SCRIPT_SANDBOXING: NO
+    # Automatic signing with the paid team. Local builds are signed "Apple Development" so the File
+    # Provider extension and Keychain access groups keep working between builds; releases are exported
+    # with Developer ID by the shared Macloving release script.
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: ""
+    SWIFT_TREAT_WARNINGS_AS_ERRORS: NO
+targets:
+  Mountwell:
+    type: application
+    platform: macOS
+    sources:
+      - path: App/Sources
+      - path: App/Resources
+        excludes:
+          - "Info.plist"
+          - "Mountwell.entitlements"
+    dependencies:
+      - package: MountwellKit
+        product: MountwellCore
+      - package: MountwellKit
+        product: MountwellTransports
+      - package: MaclovingKit
+        product: MaclovingKit
+      - package: MaclovingKit
+        product: MaclovingOnboarding
+      - target: MountwellFileProvider
+        embed: true
+        codeSign: true
+    info:
+      path: App/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Mountwell
+        CFBundleName: Mountwell
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSApplicationCategoryType: public.app-category.utilities
+        LSMinimumSystemVersion: "26.0"
+        # A menu bar app: no Dock icon until a window is open (it switches to a regular app then, so the
+        # full menu bar is there while you work in its windows).
+        LSUIElement: true
+        NSHumanReadableCopyright: "© 2026 Macloving, a Space Cherries LLC product. All rights reserved."
+        # Sparkle (through MaclovingKit). The EdDSA public key for `generate_keys --account mountwell` (private key
+        # in the login Keychain). Shipped copies verify updates with it: never change it.
+        SUPublicEDKey: HetozVUytS5SfrjPqt1k+jwoHErWhJBiHY8rmvyrn3I=
+        SUEnableInstallerLauncherService: true
+        SUEnableAutomaticChecks: true
+    entitlements:
+      path: App/Resources/Mountwell.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.files.user-selected.read-only: true
+        com.apple.security.application-groups:
+          - group.com.macloving.mountwell
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.macloving.mountwell.shared
+        # Sparkle's installer services in a sandboxed app.
+        com.apple.security.temporary-exception.mach-lookup.global-name:
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spks
+          - $(PRODUCT_BUNDLE_IDENTIFIER)-spki
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.mountwell
+        PRODUCT_NAME: Mountwell
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        COMBINE_HIDPI_IMAGES: YES
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_APP_SANDBOX: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+          DEPLOYMENT_POSTPROCESSING: YES
+
+  MountwellFileProvider:
+    type: app-extension
+    platform: macOS
+    sources:
+      - path: Extension/Sources
+    dependencies:
+      - package: MountwellKit
+        product: MountwellCore
+      - package: MountwellKit
+        product: MountwellTransports
+    info:
+      path: Extension/Resources/Info.plist
+      properties:
+        CFBundleDisplayName: Mountwell
+        CFBundleName: MountwellFileProvider
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        LSMinimumSystemVersion: "26.0"
+        NSHumanReadableCopyright: "© 2026 Macloving, a Space Cherries LLC product. All rights reserved."
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.fileprovider-nonui
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).FileProviderExtension
+          NSExtensionFileProviderSupportsEnumeration: true
+          NSExtensionFileProviderDocumentGroup: group.com.macloving.mountwell
+          NSExtensionFileProviderDownloadPipelineDepth: 4
+          NSExtensionFileProviderUploadPipelineDepth: 2
+          NSExtensionFileProviderActions:
+            - NSExtensionFileProviderActionIdentifier: com.macloving.mountwell.action.keep-downloaded
+              NSExtensionFileProviderActionName: Keep Downloaded
+              NSExtensionFileProviderActionActivationRule: "SUBQUERY ( fileproviderItems, $fileproviderItem, $fileproviderItem.userInfo.pinned != 1 ).@count > 0"
+            - NSExtensionFileProviderActionIdentifier: com.macloving.mountwell.action.allow-removing
+              NSExtensionFileProviderActionName: Stop Keeping Downloaded
+              NSExtensionFileProviderActionActivationRule: "SUBQUERY ( fileproviderItems, $fileproviderItem, $fileproviderItem.userInfo.pinned == 1 ).@count > 0"
+    entitlements:
+      path: Extension/Resources/MountwellFileProvider.entitlements
+      properties:
+        com.apple.security.app-sandbox: true
+        com.apple.security.network.client: true
+        com.apple.security.application-groups:
+          - group.com.macloving.mountwell
+        keychain-access-groups:
+          - $(AppIdentifierPrefix)com.macloving.mountwell.shared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.mountwell.fileprovider
+        PRODUCT_NAME: MountwellFileProvider
+        GENERATE_INFOPLIST_FILE: NO
+        ENABLE_APP_SANDBOX: YES
+        SKIP_INSTALL: YES
+      configs:
+        Debug:
+          SWIFT_ACTIVE_COMPILATION_CONDITIONS: DEBUG
+          SWIFT_OPTIMIZATION_LEVEL: "-Onone"
+        Release:
+          SWIFT_OPTIMIZATION_LEVEL: "-O"
+          SWIFT_COMPILATION_MODE: wholemodule
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+          DEPLOYMENT_POSTPROCESSING: YES
+
+  MountwellAppTests:
+    type: bundle.unit-test
+    platform: macOS
+    sources:
+      - path: Tests/MountwellAppTests
+    dependencies:
+      - target: Mountwell
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.macloving.mountwell.tests
+        GENERATE_INFOPLIST_FILE: YES
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/Mountwell.app/Contents/MacOS/Mountwell
+        BUNDLE_LOADER: $(TEST_HOST)
+
+schemes:
+  Mountwell:
+    build:
+      targets:
+        Mountwell: all
+        MountwellAppTests: [test]
+      # Apple silicon only: Sparkle ships Universal, so thin embedded frameworks after signing.
+      postActions:
+        - name: Thin embedded frameworks to arm64
+          script: '"$SRCROOT/script/thin-frameworks.sh"'
+          settingsTarget: Mountwell
+    run:
+      config: Debug
+    test:
+      config: Debug
+      targets:
+        - MountwellAppTests
+    archive:
+      config: Release

@@ -1,0 +1,11 @@
+.DS_Store
+build/
+DerivedData/
+.build/
+.swiftpm/
+*.xcuserstate
+xcuserdata/
+Packages/MountwellKit/.build/
+Packages/MountwellKit/.swiftpm/
+/script/.test-servers/
+graphify-out/

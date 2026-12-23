@@ -1,0 +1,9 @@
+// Mountwell version and update settings.
+
+// User-visible version (CFBundleShortVersionString). Set for each release.
+MARKETING_VERSION = 1.0.0
+// Build number (CFBundleVersion). Release builds get theirs from Macloving; it is never shown.
+CURRENT_PROJECT_VERSION = 1
+
+// Sparkle: MaclovingKit supplies the feed URL, so there is no SUFeedURL. The EdDSA public key
+// (generate_keys --account mountwell) is SUPublicEDKey in project.yml.

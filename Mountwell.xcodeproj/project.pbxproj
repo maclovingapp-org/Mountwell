@@ -1,0 +1,814 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0039645E5D9B439AA02F1F57 /* MaclovingOnboarding in Frameworks */ = {isa = PBXBuildFile; productRef = EA73FE247BDC7F495A24D43A /* MaclovingOnboarding */; };
+		03CCC98AD69D441BA53D7DAB /* MountwellApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 231B7BC268D084F9ED7016DF /* MountwellApp.swift */; };
+		198F69164A03AEB6BEB3AF1C /* ConnectionDetail.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1221E8DE35B661A8D864AB64 /* ConnectionDetail.swift */; };
+		2EAC96062F70FE2697EF1084 /* Manrope-Variable.ttf in Resources */ = {isa = PBXBuildFile; fileRef = 84EE5734FF7C1E9920DBBB62 /* Manrope-Variable.ttf */; };
+		40E4A7861EC4A3ADBEF3B32F /* MaclovingKit in Frameworks */ = {isa = PBXBuildFile; productRef = 4EACA28BE0EF1A8281B272D9 /* MaclovingKit */; };
+		41F0A4EFAB834F5198B2D027 /* MountwellTransports in Frameworks */ = {isa = PBXBuildFile; productRef = 7B11FA737EB6970C37BC7F4C /* MountwellTransports */; };
+		429EB6177D2A44210F8950E8 /* Components.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70587307E9C63C97CDD7BDAF /* Components.swift */; };
+		475CE822D6028BD08D44A04E /* AppIcon.icon in Resources */ = {isa = PBXBuildFile; fileRef = 51EBF397573CAA92652202B3 /* AppIcon.icon */; };
+		4D2E8D9E8D222B72393698ED /* DomainService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4D5E66A797CAB326458A12E8 /* DomainService.swift */; };
+		5357054CFA9CF8BC2D3ED13F /* Fixtures.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8B1DA976EB28F0A3819225FC /* Fixtures.swift */; };
+		59CB56F73483190CCBA00D39 /* MountwellCore in Frameworks */ = {isa = PBXBuildFile; productRef = B537A32DBC79737B94F33412 /* MountwellCore */; };
+		770465C89D1DDD0E81FC23F5 /* DesignSystem.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89E79617F4711925BC4765EA /* DesignSystem.swift */; };
+		7ACB2B3324840342284FA4E8 /* MountwellFileProvider.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = D39EBA9911246886E20B5EFC /* MountwellFileProvider.appex */; settings = {ATTRIBUTES = (CodeSignOnCopy, RemoveHeadersOnCopy, ); }; };
+		7C773193F0381B3E957843EF /* Glyphs.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8AFAA4F973CC5760BD710DA7 /* Glyphs.swift */; };
+		7D25B9F79D3FB964C815452C /* ConnectionEditor.swift in Sources */ = {isa = PBXBuildFile; fileRef = CB237DF89B92685074FDED08 /* ConnectionEditor.swift */; };
+		8341C2B21F0720A89BA5A70D /* ExtensionContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = B33BDEF7349EF2E481D7EBD1 /* ExtensionContext.swift */; };
+		857B01B9D2046577E4CE69D7 /* Snapshots.swift in Sources */ = {isa = PBXBuildFile; fileRef = AC2D6ABCA7FCA39CFFFEABC6 /* Snapshots.swift */; };
+		9792ADB34FB100ED3395D4DD /* ConnectionsWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = 006701D93D6DC871F84879EA /* ConnectionsWindow.swift */; };
+		B6EE36EE9FC4DCD2F344B7F2 /* MenuPanel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA3FD3F98B79066EA58F5C30 /* MenuPanel.swift */; };
+		BB3B1D3C90E5064DEDA21B21 /* MountwellTransports in Frameworks */ = {isa = PBXBuildFile; productRef = 62C8852D3982C93D329912C8 /* MountwellTransports */; };
+		BF2E17518966102B4BCABFA0 /* MountwellCore in Frameworks */ = {isa = PBXBuildFile; productRef = DE1597B7BBABF28EAF35DAFA /* MountwellCore */; };
+		C431D0828660AE6E04E4A209 /* AppModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3707710BB8081C636638AF58 /* AppModel.swift */; };
+		C8D32187EAFCB148366B3B09 /* Enumerators.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2A79A46E9E95A6E8D5D6768B /* Enumerators.swift */; };
+		CE6095C36AC102494F41A749 /* FileProviderExtension.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C33C2E557CE52BC90846EC8 /* FileProviderExtension.swift */; };
+		DDA2FBBC78A504DE79CB7535 /* DesignTokenTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A8B5AB1574886442CFF5742 /* DesignTokenTests.swift */; };
+		F17072D70A6136C48B6A653B /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8A715DF5A4E1CA1A0D79BF76 /* SettingsView.swift */; };
+		F938A956B33686C6B1CF2B80 /* Manrope-OFL.txt in Resources */ = {isa = PBXBuildFile; fileRef = 3A8D452B695C47F1CE2C20F1 /* Manrope-OFL.txt */; };
+		F9EA37D18AD7F05DB8DAF383 /* FileProviderItem.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAA085898F7BBD52910F4DB0 /* FileProviderItem.swift */; };
+		FA0A7E79E4970E0890AEF22B /* Onboarding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10878D0290FEF84FF60C2D40 /* Onboarding.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		AAF3C44A0C1771A08282DDC7 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DF8EA769CCF8256EC7C7861A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 16C813DD58E24A76625D14A1;
+			remoteInfo = MountwellFileProvider;
+		};
+		D1D3252ECB8CD2D0D241A895 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = DF8EA769CCF8256EC7C7861A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 8CBD04F8A3AC8D97E6CAC8F7;
+			remoteInfo = Mountwell;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXCopyFilesBuildPhase section */
+		C85FE512861E6D9BD79347BB /* Embed Foundation Extensions */ = {
+			isa = PBXCopyFilesBuildPhase;
+			buildActionMask = 2147483647;
+			dstPath = "";
+			dstSubfolderSpec = 13;
+			files = (
+				7ACB2B3324840342284FA4E8 /* MountwellFileProvider.appex in Embed Foundation Extensions */,
+			);
+			name = "Embed Foundation Extensions";
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXCopyFilesBuildPhase section */
+
+/* Begin PBXFileReference section */
+		006701D93D6DC871F84879EA /* ConnectionsWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionsWindow.swift; sourceTree = "<group>"; };
+		10878D0290FEF84FF60C2D40 /* Onboarding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Onboarding.swift; sourceTree = "<group>"; };
+		1221E8DE35B661A8D864AB64 /* ConnectionDetail.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionDetail.swift; sourceTree = "<group>"; };
+		231B7BC268D084F9ED7016DF /* MountwellApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MountwellApp.swift; sourceTree = "<group>"; };
+		2A79A46E9E95A6E8D5D6768B /* Enumerators.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Enumerators.swift; sourceTree = "<group>"; };
+		3707710BB8081C636638AF58 /* AppModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppModel.swift; sourceTree = "<group>"; };
+		3A8D452B695C47F1CE2C20F1 /* Manrope-OFL.txt */ = {isa = PBXFileReference; lastKnownFileType = text; path = "Manrope-OFL.txt"; sourceTree = "<group>"; };
+		4A8B5AB1574886442CFF5742 /* DesignTokenTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignTokenTests.swift; sourceTree = "<group>"; };
+		4D5E66A797CAB326458A12E8 /* DomainService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DomainService.swift; sourceTree = "<group>"; };
+		51EBF397573CAA92652202B3 /* AppIcon.icon */ = {isa = PBXFileReference; lastKnownFileType = wrapper.icon; path = AppIcon.icon; sourceTree = "<group>"; };
+		6C33C2E557CE52BC90846EC8 /* FileProviderExtension.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileProviderExtension.swift; sourceTree = "<group>"; };
+		70587307E9C63C97CDD7BDAF /* Components.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Components.swift; sourceTree = "<group>"; };
+		84EE5734FF7C1E9920DBBB62 /* Manrope-Variable.ttf */ = {isa = PBXFileReference; lastKnownFileType = file; path = "Manrope-Variable.ttf"; sourceTree = "<group>"; };
+		8601F2D8EB4B806B9184D3FC /* MountwellKit */ = {isa = PBXFileReference; lastKnownFileType = folder; name = MountwellKit; path = Packages/MountwellKit; sourceTree = SOURCE_ROOT; };
+		89E79617F4711925BC4765EA /* DesignSystem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesignSystem.swift; sourceTree = "<group>"; };
+		8A715DF5A4E1CA1A0D79BF76 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		8AFAA4F973CC5760BD710DA7 /* Glyphs.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Glyphs.swift; sourceTree = "<group>"; };
+		8B1DA976EB28F0A3819225FC /* Fixtures.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Fixtures.swift; sourceTree = "<group>"; };
+		A12EF70D1A4B69B514F0D11F /* Mountwell.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Mountwell.xcconfig; sourceTree = "<group>"; };
+		A9DB00CB11FB65B29F610AEB /* Mountwell.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Mountwell.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		AAA085898F7BBD52910F4DB0 /* FileProviderItem.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FileProviderItem.swift; sourceTree = "<group>"; };
+		AC2D6ABCA7FCA39CFFFEABC6 /* Snapshots.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Snapshots.swift; sourceTree = "<group>"; };
+		B33BDEF7349EF2E481D7EBD1 /* ExtensionContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionContext.swift; sourceTree = "<group>"; };
+		BA3FD3F98B79066EA58F5C30 /* MenuPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuPanel.swift; sourceTree = "<group>"; };
+		CB237DF89B92685074FDED08 /* ConnectionEditor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionEditor.swift; sourceTree = "<group>"; };
+		D39EBA9911246886E20B5EFC /* MountwellFileProvider.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = MountwellFileProvider.appex; sourceTree = BUILT_PRODUCTS_DIR; };
+		D54EE189E1E166A0C8729A75 /* MountwellAppTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = MountwellAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		610F7D1F69B2B2847343A174 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				59CB56F73483190CCBA00D39 /* MountwellCore in Frameworks */,
+				BB3B1D3C90E5064DEDA21B21 /* MountwellTransports in Frameworks */,
+				40E4A7861EC4A3ADBEF3B32F /* MaclovingKit in Frameworks */,
+				0039645E5D9B439AA02F1F57 /* MaclovingOnboarding in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		70296ED1BE2DA9A5932A0F2B /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF2E17518966102B4BCABFA0 /* MountwellCore in Frameworks */,
+				41F0A4EFAB834F5198B2D027 /* MountwellTransports in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		2203CA290ECDC9A88EA09871 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				231B7BC268D084F9ED7016DF /* MountwellApp.swift */,
+				BA7CE42826A3080860901018 /* Design */,
+				6C9B3A2BF692C84E0C06BC3E /* Model */,
+				B39AFE5AF88ACDB8B432CDFB /* Support */,
+				B61E318119E9AA50E8297244 /* Views */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		25AB1EA35D4CF51ED7C7F139 /* App */ = {
+			isa = PBXGroup;
+			children = (
+				25F70DE718AC080A3B327238 /* Resources */,
+				2203CA290ECDC9A88EA09871 /* Sources */,
+			);
+			path = App;
+			sourceTree = "<group>";
+		};
+		25F70DE718AC080A3B327238 /* Resources */ = {
+			isa = PBXGroup;
+			children = (
+				51EBF397573CAA92652202B3 /* AppIcon.icon */,
+				D540198FB7E9834EC6C7CAB4 /* Fonts */,
+			);
+			path = Resources;
+			sourceTree = "<group>";
+		};
+		2EF0DC9C5A4F19ADFCF7FA19 /* Packages */ = {
+			isa = PBXGroup;
+			children = (
+				8601F2D8EB4B806B9184D3FC /* MountwellKit */,
+			);
+			path = Packages;
+			sourceTree = "<group>";
+		};
+		323D1B4F22DF540C89560100 /* Sources */ = {
+			isa = PBXGroup;
+			children = (
+				2A79A46E9E95A6E8D5D6768B /* Enumerators.swift */,
+				B33BDEF7349EF2E481D7EBD1 /* ExtensionContext.swift */,
+				6C33C2E557CE52BC90846EC8 /* FileProviderExtension.swift */,
+				AAA085898F7BBD52910F4DB0 /* FileProviderItem.swift */,
+			);
+			path = Sources;
+			sourceTree = "<group>";
+		};
+		371361A635843D924DC6887C = {
+			isa = PBXGroup;
+			children = (
+				25AB1EA35D4CF51ED7C7F139 /* App */,
+				C8BC405D2DF143740C1200B4 /* Config */,
+				65587937B97B78AF277DDB2E /* Extension */,
+				2EF0DC9C5A4F19ADFCF7FA19 /* Packages */,
+				ACC29C9C6851095873724824 /* Tests */,
+				8BECCDF9528FA76C9103500C /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		65587937B97B78AF277DDB2E /* Extension */ = {
+			isa = PBXGroup;
+			children = (
+				323D1B4F22DF540C89560100 /* Sources */,
+			);
+			path = Extension;
+			sourceTree = "<group>";
+		};
+		6C9B3A2BF692C84E0C06BC3E /* Model */ = {
+			isa = PBXGroup;
+			children = (
+				3707710BB8081C636638AF58 /* AppModel.swift */,
+				4D5E66A797CAB326458A12E8 /* DomainService.swift */,
+			);
+			path = Model;
+			sourceTree = "<group>";
+		};
+		8BECCDF9528FA76C9103500C /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				A9DB00CB11FB65B29F610AEB /* Mountwell.app */,
+				D54EE189E1E166A0C8729A75 /* MountwellAppTests.xctest */,
+				D39EBA9911246886E20B5EFC /* MountwellFileProvider.appex */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		ACC29C9C6851095873724824 /* Tests */ = {
+			isa = PBXGroup;
+			children = (
+				D77B614BA4E32C7C17A7DD12 /* MountwellAppTests */,
+			);
+			path = Tests;
+			sourceTree = "<group>";
+		};
+		B39AFE5AF88ACDB8B432CDFB /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				8B1DA976EB28F0A3819225FC /* Fixtures.swift */,
+				AC2D6ABCA7FCA39CFFFEABC6 /* Snapshots.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		B61E318119E9AA50E8297244 /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				1221E8DE35B661A8D864AB64 /* ConnectionDetail.swift */,
+				CB237DF89B92685074FDED08 /* ConnectionEditor.swift */,
+				006701D93D6DC871F84879EA /* ConnectionsWindow.swift */,
+				BA3FD3F98B79066EA58F5C30 /* MenuPanel.swift */,
+				10878D0290FEF84FF60C2D40 /* Onboarding.swift */,
+				8A715DF5A4E1CA1A0D79BF76 /* SettingsView.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		BA7CE42826A3080860901018 /* Design */ = {
+			isa = PBXGroup;
+			children = (
+				70587307E9C63C97CDD7BDAF /* Components.swift */,
+				89E79617F4711925BC4765EA /* DesignSystem.swift */,
+				8AFAA4F973CC5760BD710DA7 /* Glyphs.swift */,
+			);
+			path = Design;
+			sourceTree = "<group>";
+		};
+		C8BC405D2DF143740C1200B4 /* Config */ = {
+			isa = PBXGroup;
+			children = (
+				A12EF70D1A4B69B514F0D11F /* Mountwell.xcconfig */,
+			);
+			path = Config;
+			sourceTree = "<group>";
+		};
+		D540198FB7E9834EC6C7CAB4 /* Fonts */ = {
+			isa = PBXGroup;
+			children = (
+				3A8D452B695C47F1CE2C20F1 /* Manrope-OFL.txt */,
+				84EE5734FF7C1E9920DBBB62 /* Manrope-Variable.ttf */,
+			);
+			path = Fonts;
+			sourceTree = "<group>";
+		};
+		D77B614BA4E32C7C17A7DD12 /* MountwellAppTests */ = {
+			isa = PBXGroup;
+			children = (
+				4A8B5AB1574886442CFF5742 /* DesignTokenTests.swift */,
+			);
+			path = MountwellAppTests;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		16C813DD58E24A76625D14A1 /* MountwellFileProvider */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = AAEB2B888A6D87AAF8B6FBC4 /* Build configuration list for PBXNativeTarget "MountwellFileProvider" */;
+			buildPhases = (
+				9387CE2D7B6F4ACC366AC215 /* Sources */,
+				70296ED1BE2DA9A5932A0F2B /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = MountwellFileProvider;
+			packageProductDependencies = (
+				DE1597B7BBABF28EAF35DAFA /* MountwellCore */,
+				7B11FA737EB6970C37BC7F4C /* MountwellTransports */,
+			);
+			productName = MountwellFileProvider;
+			productReference = D39EBA9911246886E20B5EFC /* MountwellFileProvider.appex */;
+			productType = "com.apple.product-type.app-extension";
+		};
+		8CBD04F8A3AC8D97E6CAC8F7 /* Mountwell */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = C909C3CED58483187F260979 /* Build configuration list for PBXNativeTarget "Mountwell" */;
+			buildPhases = (
+				6ED8AD8D2C49392EC2476AA9 /* Sources */,
+				59F00C25158FCE0059D6109D /* Resources */,
+				610F7D1F69B2B2847343A174 /* Frameworks */,
+				C85FE512861E6D9BD79347BB /* Embed Foundation Extensions */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				36265D4C899EBBEF0F33E2E5 /* PBXTargetDependency */,
+			);
+			name = Mountwell;
+			packageProductDependencies = (
+				B537A32DBC79737B94F33412 /* MountwellCore */,
+				62C8852D3982C93D329912C8 /* MountwellTransports */,
+				4EACA28BE0EF1A8281B272D9 /* MaclovingKit */,
+				EA73FE247BDC7F495A24D43A /* MaclovingOnboarding */,
+			);
+			productName = Mountwell;
+			productReference = A9DB00CB11FB65B29F610AEB /* Mountwell.app */;
+			productType = "com.apple.product-type.application";
+		};
+		A945C8B590A37B0DCE4127F2 /* MountwellAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 9D280CAEF56644F972736C09 /* Build configuration list for PBXNativeTarget "MountwellAppTests" */;
+			buildPhases = (
+				B56FFE90510B76271EC4C033 /* Sources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				B6125A47498F6798831A3B9F /* PBXTargetDependency */,
+			);
+			name = MountwellAppTests;
+			packageProductDependencies = (
+			);
+			productName = MountwellAppTests;
+			productReference = D54EE189E1E166A0C8729A75 /* MountwellAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		DF8EA769CCF8256EC7C7861A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					16C813DD58E24A76625D14A1 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					8CBD04F8A3AC8D97E6CAC8F7 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+					A945C8B590A37B0DCE4127F2 = {
+						DevelopmentTeam = "";
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 4443115DCA8A3D018355F388 /* Build configuration list for PBXProject "Mountwell" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = 371361A635843D924DC6887C;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				8849C7659F3E11038E4F4412 /* XCLocalSwiftPackageReference "Packages/MountwellKit" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = 8BECCDF9528FA76C9103500C /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				8CBD04F8A3AC8D97E6CAC8F7 /* Mountwell */,
+				16C813DD58E24A76625D14A1 /* MountwellFileProvider */,
+				A945C8B590A37B0DCE4127F2 /* MountwellAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		59F00C25158FCE0059D6109D /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				475CE822D6028BD08D44A04E /* AppIcon.icon in Resources */,
+				F938A956B33686C6B1CF2B80 /* Manrope-OFL.txt in Resources */,
+				2EAC96062F70FE2697EF1084 /* Manrope-Variable.ttf in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		6ED8AD8D2C49392EC2476AA9 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C431D0828660AE6E04E4A209 /* AppModel.swift in Sources */,
+				429EB6177D2A44210F8950E8 /* Components.swift in Sources */,
+				198F69164A03AEB6BEB3AF1C /* ConnectionDetail.swift in Sources */,
+				7D25B9F79D3FB964C815452C /* ConnectionEditor.swift in Sources */,
+				9792ADB34FB100ED3395D4DD /* ConnectionsWindow.swift in Sources */,
+				770465C89D1DDD0E81FC23F5 /* DesignSystem.swift in Sources */,
+				4D2E8D9E8D222B72393698ED /* DomainService.swift in Sources */,
+				5357054CFA9CF8BC2D3ED13F /* Fixtures.swift in Sources */,
+				7C773193F0381B3E957843EF /* Glyphs.swift in Sources */,
+				B6EE36EE9FC4DCD2F344B7F2 /* MenuPanel.swift in Sources */,
+				03CCC98AD69D441BA53D7DAB /* MountwellApp.swift in Sources */,
+				FA0A7E79E4970E0890AEF22B /* Onboarding.swift in Sources */,
+				F17072D70A6136C48B6A653B /* SettingsView.swift in Sources */,
+				857B01B9D2046577E4CE69D7 /* Snapshots.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		9387CE2D7B6F4ACC366AC215 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C8D32187EAFCB148366B3B09 /* Enumerators.swift in Sources */,
+				8341C2B21F0720A89BA5A70D /* ExtensionContext.swift in Sources */,
+				CE6095C36AC102494F41A749 /* FileProviderExtension.swift in Sources */,
+				F9EA37D18AD7F05DB8DAF383 /* FileProviderItem.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		B56FFE90510B76271EC4C033 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				DDA2FBBC78A504DE79CB7535 /* DesignTokenTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		36265D4C899EBBEF0F33E2E5 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 16C813DD58E24A76625D14A1 /* MountwellFileProvider */;
+			targetProxy = AAF3C44A0C1771A08282DDC7 /* PBXContainerItemProxy */;
+		};
+		B6125A47498F6798831A3B9F /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 8CBD04F8A3AC8D97E6CAC8F7 /* Mountwell */;
+			targetProxy = D1D3252ECB8CD2D0D241A895 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		473FAEC822DAADE24F79736D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extension/Resources/MountwellFileProvider.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extension/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell.fileprovider;
+				PRODUCT_NAME = MountwellFileProvider;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		4755E2AB79099CCFA9C465E4 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Resources/Mountwell.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell;
+				PRODUCT_NAME = Mountwell;
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+		7F5A1297B17D2D09F71EA145 /* Release */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A12EF70D1A4B69B514F0D11F /* Mountwell.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		95F03198ACD14BDF2B67B290 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			baseConfigurationReference = A12EF70D1A4B69B514F0D11F /* Mountwell.xcconfig */;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ARCHS = arm64;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEAD_CODE_STRIPPING = YES;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = "";
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 26.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = NO;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_TREAT_WARNINGS_AS_ERRORS = NO;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		C4EFB599793E8B3D48BFF20D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = App/Resources/Mountwell.entitlements;
+				COMBINE_HIDPI_IMAGES = YES;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell;
+				PRODUCT_NAME = Mountwell;
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		CE8CE4DD8DE02A5FE4144E47 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mountwell.app/Contents/MacOS/Mountwell";
+			};
+			name = Release;
+		};
+		EA5A129CF6892F8428D04AA9 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				COMBINE_HIDPI_IMAGES = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@loader_path/../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell.tests;
+				SDKROOT = macosx;
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Mountwell.app/Contents/MacOS/Mountwell";
+			};
+			name = Debug;
+		};
+		F9895CB0465D4C59C5852BAB /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				CODE_SIGN_ENTITLEMENTS = Extension/Resources/MountwellFileProvider.entitlements;
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				COMBINE_HIDPI_IMAGES = YES;
+				DEPLOYMENT_POSTPROCESSING = YES;
+				ENABLE_APP_SANDBOX = YES;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = Extension/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/../Frameworks",
+					"@executable_path/../../../../Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.macloving.mountwell.fileprovider;
+				PRODUCT_NAME = MountwellFileProvider;
+				SDKROOT = macosx;
+				SKIP_INSTALL = YES;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		4443115DCA8A3D018355F388 /* Build configuration list for PBXProject "Mountwell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				95F03198ACD14BDF2B67B290 /* Debug */,
+				7F5A1297B17D2D09F71EA145 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		9D280CAEF56644F972736C09 /* Build configuration list for PBXNativeTarget "MountwellAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				EA5A129CF6892F8428D04AA9 /* Debug */,
+				CE8CE4DD8DE02A5FE4144E47 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		AAEB2B888A6D87AAF8B6FBC4 /* Build configuration list for PBXNativeTarget "MountwellFileProvider" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				473FAEC822DAADE24F79736D /* Debug */,
+				F9895CB0465D4C59C5852BAB /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		C909C3CED58483187F260979 /* Build configuration list for PBXNativeTarget "Mountwell" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				C4EFB599793E8B3D48BFF20D /* Debug */,
+				4755E2AB79099CCFA9C465E4 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		8849C7659F3E11038E4F4412 /* XCLocalSwiftPackageReference "Packages/MountwellKit" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = Packages/MountwellKit;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		4EACA28BE0EF1A8281B272D9 /* MaclovingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingKit;
+		};
+		62C8852D3982C93D329912C8 /* MountwellTransports */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MountwellTransports;
+		};
+		7B11FA737EB6970C37BC7F4C /* MountwellTransports */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MountwellTransports;
+		};
+		B537A32DBC79737B94F33412 /* MountwellCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MountwellCore;
+		};
+		DE1597B7BBABF28EAF35DAFA /* MountwellCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = MountwellCore;
+		};
+		EA73FE247BDC7F495A24D43A /* MaclovingOnboarding */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			productName = MaclovingOnboarding;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = DF8EA769CCF8256EC7C7861A /* Project object */;
+}

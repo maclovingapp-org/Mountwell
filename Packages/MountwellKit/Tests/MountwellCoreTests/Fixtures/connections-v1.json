@@ -1,0 +1,18 @@
+{
+  "formatVersion" : 1,
+  "payload" : [
+    {
+      "address" : "https://s3.eu-central-1.amazonaws.com",
+      "bucket" : "studio-archive",
+      "createdAt" : "2026-11-13T09:00:00Z",
+      "id" : "8E1D0E68-3F0B-4C6A-9B7E-2A9F3C1D4E5F",
+      "kind" : "s3",
+      "name" : "Studio Archive",
+      "pathStyle" : false,
+      "region" : "eu-central-1",
+      "remoteFolder" : "",
+      "sftpAuth" : "password",
+      "username" : "AKIAEXAMPLE"
+    }
+  ]
+}
