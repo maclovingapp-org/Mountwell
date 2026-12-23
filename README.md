@@ -120,8 +120,8 @@ Pick the **Mountwell** scheme, choose your own team under Signing & Capabilities
 
 - [ArchiveKit](https://macloving.app/apps/archivekit): A focused archive studio for the Mac.
 - [DietPDF](https://macloving.app/apps/dietpdf): Make PDFs smaller without losing what matters.
-- [Maestro PDF](https://macloving.app/apps/maestropdf): Read, edit and sign PDFs, all on your Mac.
-- [NAS Guy](https://macloving.app/apps/nasguy): Your NAS. Handled.
+- [Maestro PDF](https://github.com/maclovingapp-org/maestropdf): Read, edit and sign PDFs, all on your Mac.
+- [NAS Guy](https://github.com/maclovingapp-org/NASGuy): Your NAS. Handled.
 
 See [all apps](https://macloving.app/apps).
 
