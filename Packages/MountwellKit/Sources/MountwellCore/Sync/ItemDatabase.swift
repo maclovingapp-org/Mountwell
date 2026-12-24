@@ -165,7 +165,11 @@ public final class ItemDatabase: @unchecked Sendable {
                 let existing = try db.prepare("SELECT \(Self.columns) FROM items WHERE parent_id = ?")
                     .rows([.text(directoryID)], Self.record)
                 // Entries must be direct children of the directory.
-                let valid = entries.filter { $0.path.parent == directory.path && !$0.path.isRoot }
+                // A server can name the same item twice; the path column is unique, so keep the first.
+                var seenPaths = Set<[UInt8]>()
+                let valid = entries.filter {
+                    $0.path.parent == directory.path && !$0.path.isRoot && seenPaths.insert(Array($0.path.name.utf8)).inserted
+                }
                 let diff = ListingDiff.compute(existing: existing, entries: valid, listingStartedAt: listingStartedAt)
 
                 for id in diff.removed { try removeSubtree(id: id) }
@@ -245,8 +249,8 @@ public final class ItemDatabase: @unchecked Sendable {
                 // Children inherit the policy; tell the system they changed too.
                 if let item = try record(id: id), item.isDirectory {
                     let prefix = item.path.isRoot ? "/" : item.path.string + "/"
-                    let ids = try db.prepare("SELECT id FROM items WHERE substr(path, 1, ?) = ?")
-                        .rows([.int(Int64(prefix.count)), .text(prefix)]) { $0.text(0) }
+                    let ids = try db.prepare("SELECT id FROM items WHERE \(Self.insidePrefix)")
+                        .rows(Self.prefixBounds(prefix)) { $0.text(0) }
                     for child in ids where child != id { try logChange(id: child, deleted: false) }
                 }
             }
@@ -389,6 +393,15 @@ public final class ItemDatabase: @unchecked Sendable {
 
     // MARK: - Internals (call with the lock held)
 
+    /// Everything below a folder, as a byte range on the indexed `path` column. (Counting characters with `substr`
+    /// missed names with combining accents, which Swift and SQLite count differently.)
+    private static let insidePrefix = "path >= ? AND path < ?"
+
+    /// `prefix` ends in `/`; `0` is the byte after `/`, so [prefix, upper) is exactly the paths that start with it.
+    private static func prefixBounds(_ prefix: String) -> [SQLValue] {
+        [.text(prefix), .text(String(prefix.dropLast()) + "0")]
+    }
+
     private func insert(_ entry: RemoteEntry, id: String, parentID: String, synced: Date?) throws {
         try db.prepare("""
         INSERT INTO items(id, parent_id, path, is_dir, size, mtime, etag, server_id, content_token, meta_seq, synced_at)
@@ -420,8 +433,8 @@ public final class ItemDatabase: @unchecked Sendable {
         }
         if item.isDirectory {
             let oldPrefix = item.path.string + "/"
-            let descendants = try db.prepare("SELECT id, path FROM items WHERE substr(path, 1, ?) = ?")
-                .rows([.int(Int64(oldPrefix.count)), .text(oldPrefix)]) { (id: $0.text(0), path: $0.text(1)) }
+            let descendants = try db.prepare("SELECT id, path FROM items WHERE \(Self.insidePrefix)")
+                .rows(Self.prefixBounds(oldPrefix)) { (id: $0.text(0), path: $0.text(1)) }
             // Move descendants out of the way first so the UNIQUE(path) constraint holds mid-update.
             let stmt = try db.prepare("UPDATE items SET path = ? WHERE id = ?")
             for d in descendants { try stmt.run([.text("\u{1}moving/" + d.id), .text(d.id)]) }
@@ -443,8 +456,8 @@ public final class ItemDatabase: @unchecked Sendable {
         var ids = [id]
         if item.isDirectory {
             let prefix = item.path.string + "/"
-            ids += try db.prepare("SELECT id FROM items WHERE substr(path, 1, ?) = ?")
-                .rows([.int(Int64(prefix.count)), .text(prefix)]) { $0.text(0) }
+            ids += try db.prepare("SELECT id FROM items WHERE \(Self.insidePrefix)")
+                .rows(Self.prefixBounds(prefix)) { $0.text(0) }
         }
         let delete = try db.prepare("DELETE FROM items WHERE id = ?")
         for removed in ids {

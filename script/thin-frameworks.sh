@@ -23,6 +23,8 @@ while IFS= read -r -d '' f; do
     thinned=1
 done < <(find "$FRAMEWORKS" -type f -print0)
 [ "$thinned" = 1 ] || exit 0
+# An unsigned build (CODE_SIGNING_ALLOWED=NO, used for checks) has nothing to re-sign.
+[ "${CODE_SIGNING_ALLOWED:-YES}" = NO ] && exit 0
 
 # Everything that carries its own signature: bundles, plus loose executables and dylibs that are
 # not a bundle's main executable (Sparkle's Autoupdate, libswift*.dylib).

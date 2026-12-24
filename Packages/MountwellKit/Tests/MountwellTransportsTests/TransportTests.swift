@@ -353,10 +353,13 @@ struct BackendIntegrationTests {
         let pinned = try StoreFactory.make(config: config, secret: secret)
         await #expect(throws: RemoteError.self) { try await pinned.validate() }
         config.trustedHostKey = nil
-        let seen = ProgressLog()
-        let fresh = try StoreFactory.make(config: config, secret: secret, onHostKey: { _ in seen.record(1) })
-        try await fresh.validate()
-        #expect(seen.all.count == 1)
+        let fresh = try StoreFactory.make(config: config, secret: secret)
+        do {
+            try await fresh.validate()
+            Issue.record("An unknown server must be confirmed first")
+        } catch RemoteError.hostKeyUnknown(let key) {
+            #expect(HostKeyCheck.normalized(key) == HostKeyCheck.normalized(try String(contentsOfFile: TestServers.env!.sftp.hostKeyFile, encoding: .utf8)))
+        }
         await fresh.close()
     }
 

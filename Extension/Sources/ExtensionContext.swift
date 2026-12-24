@@ -12,6 +12,9 @@ final class ExtensionContext: @unchecked Sendable {
     let container: SharedContainer
     let manager: NSFileProviderManager?
     private let connectionsStore: ConnectionsStore
+    private let store: ReloadableStore
+    private let settingsLock = NSLock()
+    private var settingsInUse: ConnectionSettings
     private var observations: [DarwinObservation] = []
     private let pathMonitor = NWPathMonitor()
     private var workingSetTask: Task<Void, Never>?
@@ -31,22 +34,18 @@ final class ExtensionContext: @unchecked Sendable {
 
         let database = try ItemDatabase(url: container.databaseURL(for: id))
         let status = StatusReporter(id: id, board: StatusBoard(container: container))
-        let store: RemoteStore
-        if let config = try? connectionsStore.connection(id: id) {
-            let secret = try? KeychainSecretStore().secret(for: id)
-            do {
-                store = try StoreFactory.make(config: config, secret: secret, resumeStore: database)
-            } catch {
-                store = UnavailableStore(error: (error as? RemoteError) ?? .invalidConfiguration("This connection's settings are incomplete."))
-            }
-        } else {
-            store = UnavailableStore(error: .invalidConfiguration("This connection was removed in Mountwell."))
-        }
+        let settings = ConnectionSettings(config: try? connectionsStore.connection(id: id),
+                                          secret: try? KeychainSecretStore().secret(for: id))
+        settingsInUse = settings
+        store = ReloadableStore(settings.makeStore(resumeStore: database))
         engine = ConnectionEngine(connectionID: id, store: store, database: database, status: status,
                                   deviceName: Host.current().localizedName ?? "this Mac")
         engine.onRemoteChanges = { [weak self] in self?.signalWorkingSet() }
 
         observations.append(DarwinNotification.observe(MountwellIdentity.retryNotification) { [weak self] in self?.retryNow() })
+        observations.append(DarwinNotification.observe(MountwellIdentity.configNotification) { [weak self] in
+            Task { await self?.reloadSettings() }
+        })
         startNetworkMonitor()
         startWorkingSetRefresh()
         Log.sync.info("Extension context ready")
@@ -63,6 +62,20 @@ final class ExtensionContext: @unchecked Sendable {
         observations.removeAll()
         let store = engine.store
         Task { await store.close() }
+    }
+
+    /// Picks up an edited connection (new password, address or trusted key) without waiting for the system to
+    /// restart the extension.
+    private func reloadSettings() async {
+        // Unreadable right now: keep what works.
+        guard let settings = try? ConnectionSettings(config: connectionsStore.connection(id: connectionID),
+                                                     secret: KeychainSecretStore().secret(for: connectionID)) else { return }
+        let changed = settingsLock.withLock {
+            guard settingsInUse != settings else { return false }
+            settingsInUse = settings
+            return true
+        }
+        if changed { await store.replace(with: settings.makeStore(resumeStore: engine.database)) }
     }
 
     func item(for record: ItemRecord) -> FileProviderItem {
@@ -89,6 +102,7 @@ final class ExtensionContext: @unchecked Sendable {
     /// The app asked to retry, or the network came back: lift the back-off and look again.
     func retryNow() {
         Task {
+            await reloadSettings()
             await engine.status.clearProblem()
             manager?.signalErrorResolved(NSFileProviderError(.serverUnreachable)) { _ in }
             manager?.signalErrorResolved(NSFileProviderError(.notAuthenticated)) { _ in }
@@ -182,6 +196,21 @@ private final class MaterializedCollector: NSObject, NSFileProviderEnumerationOb
     }
 }
 
+/// What a connection's backend is built from.
+private struct ConnectionSettings: Equatable {
+    var config: ConnectionConfig?
+    var secret: ConnectionSecret?
+
+    func makeStore(resumeStore: ItemDatabase) -> RemoteStore {
+        guard let config else { return UnavailableStore(error: .invalidConfiguration("This connection was removed in Mountwell.")) }
+        do {
+            return try StoreFactory.make(config: config, secret: secret, resumeStore: resumeStore)
+        } catch {
+            return UnavailableStore(error: (error as? RemoteError) ?? .invalidConfiguration("This connection's settings are incomplete."))
+        }
+    }
+}
+
 /// Stands in for a connection that can't be built (removed, incomplete): every call fails with a clear error.
 struct UnavailableStore: RemoteStore {
     let error: RemoteError
@@ -212,7 +241,7 @@ enum ErrorMapping {
         }
         if let remote = error as? RemoteError {
             switch remote {
-            case .unauthorized, .hostKeyChanged: return NSFileProviderError(.notAuthenticated)
+            case .unauthorized, .hostKeyChanged, .hostKeyUnknown: return NSFileProviderError(.notAuthenticated)
             case .unreachable, .timedOut: return NSFileProviderError(.serverUnreachable)
             case .insufficientSpace: return NSFileProviderError(.insufficientQuota)
             case .notFound: return NSFileProviderError(.noSuchItem)

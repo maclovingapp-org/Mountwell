@@ -189,7 +189,7 @@ public final class ConnectionEngine: @unchecked Sendable {
                 }
             }
             guard let contents else { throw EngineError.local("No contents") }
-            if let existing = try? await store.stat(path) {
+            if let existing = try await statIfExists(path) {
                 if mayAlreadyExist, !existing.isDirectory, let size = try? FileManager.default.attributesOfItem(atPath: contents.path)[.size] as? NSNumber,
                    size.int64Value == existing.size {
                     // Re-import after a reset: the server already has it.
@@ -256,7 +256,7 @@ public final class ConnectionEngine: @unchecked Sendable {
                 await status.succeeded()
                 return WriteResult(record: record, needsFetch: false)
             }
-            let current = try? await store.stat(record.path)
+            let current = try await statIfExists(record.path)
             if let current, !current.isDirectory, let base = baseContentVersion, current.contentToken != base {
                 // Changed on both sides. Keep the server's under the original name; upload ours as a conflict copy.
                 let serverVersion = try database.upsert(current, id: id)
@@ -272,6 +272,12 @@ public final class ConnectionEngine: @unchecked Sendable {
             await status.failed(error)
             throw EngineError.remote(error)
         }
+    }
+
+    /// The item at `path`, or nil when the server says there is none. Any other failure is thrown: "couldn't check"
+    /// must never be taken as "nothing there", or an upload could replace a file nobody looked at.
+    private func statIfExists(_ path: RemotePath) async throws -> RemoteEntry? {
+        do { return try await store.stat(path) } catch RemoteError.notFound { return nil }
     }
 
     private func upload(_ contents: URL, to path: RemotePath, existingID: String?, progress: TransferProgress?) async throws -> ItemRecord {
@@ -290,7 +296,7 @@ public final class ConnectionEngine: @unchecked Sendable {
     }
 
     private func uploadConflictCopy(of contents: URL, originalName: String, parentPath: RemotePath, progress: TransferProgress?) async throws -> ItemRecord {
-        let siblings = Set(((try? await store.list(parentPath)) ?? []).map(\.name))
+        let siblings = Set(try await store.list(parentPath).map(\.name))
         let name = ConflictNamer.conflictName(for: originalName, device: deviceName, date: Date(), taken: siblings)
         return try await upload(contents, to: parentPath.appending(name), existingID: nil, progress: progress)
     }

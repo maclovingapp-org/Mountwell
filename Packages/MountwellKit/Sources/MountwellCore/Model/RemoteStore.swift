@@ -14,7 +14,8 @@ public struct RemoteEntry: Hashable, Sendable, Codable {
     public init(path: RemotePath, isDirectory: Bool, size: Int64 = 0, modified: Date? = nil, etag: String? = nil, serverID: String? = nil) {
         self.path = path
         self.isDirectory = isDirectory
-        self.size = size
+        // Servers can report anything; a negative size would break ranges and progress further on.
+        self.size = max(0, size)
         self.modified = modified
         self.etag = etag
         self.serverID = serverID
@@ -26,7 +27,7 @@ public struct RemoteEntry: Hashable, Sendable, Codable {
     public var contentToken: String {
         if isDirectory { return "dir" }
         if let etag, !etag.isEmpty { return "e:" + etag }
-        let seconds = modified.map { Int64($0.timeIntervalSince1970.rounded()) } ?? 0
+        let seconds = modified.flatMap { Int64(exactly: $0.timeIntervalSince1970.rounded()) } ?? 0
         return "s:\(size)-\(seconds)"
     }
 }
@@ -123,6 +124,9 @@ public enum RemoteError: Error, Sendable, Equatable, CustomStringConvertible {
     case timedOut
     /// The SFTP server's host key doesn't match the one trusted earlier.
     case hostKeyChanged(fingerprint: String)
+    /// No host key is trusted for this SFTP server yet. Carries the key it showed (OpenSSH format). The connection
+    /// was closed before signing in, so nothing secret was sent.
+    case hostKeyUnknown(key: String)
     case insufficientSpace
     case invalidConfiguration(String)
     /// The server answered with an error we don't map more precisely.
@@ -154,6 +158,7 @@ public enum RemoteError: Error, Sendable, Equatable, CustomStringConvertible {
         case .unreachable: return "Can't reach the server. Check the network or the address."
         case .timedOut: return "The server took too long to answer."
         case .hostKeyChanged: return "The server's identity changed since you last connected. Check it before trusting it again."
+        case .hostKeyUnknown: return "This server's identity hasn't been confirmed yet. Open the connection and confirm it."
         case .insufficientSpace: return "The server is out of space."
         case .invalidConfiguration(let detail): return detail
         case .server(let status, _): return "The server reported an error (\(status))."
@@ -186,6 +191,7 @@ public enum RemoteError: Error, Sendable, Equatable, CustomStringConvertible {
         case .unreachable: return "unreachable"
         case .timedOut: return "timedOut"
         case .hostKeyChanged: return "hostKeyChanged"
+        case .hostKeyUnknown: return "hostKeyUnknown"
         case .insufficientSpace: return "insufficientSpace"
         case .invalidConfiguration: return "invalidConfiguration"
         case .server: return "server"

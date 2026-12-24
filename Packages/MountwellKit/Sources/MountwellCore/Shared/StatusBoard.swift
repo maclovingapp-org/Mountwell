@@ -83,7 +83,7 @@ public struct ConnectionStatus: Codable, Hashable, Sendable {
     public static func problem(for error: RemoteError) -> Problem {
         let needsSettings: Bool
         switch error {
-        case .unauthorized, .hostKeyChanged, .invalidConfiguration, .forbidden: needsSettings = true
+        case .unauthorized, .hostKeyChanged, .hostKeyUnknown, .invalidConfiguration, .forbidden: needsSettings = true
         default: needsSettings = false
         }
         return Problem(code: error.code, explanation: error.explanation, retryable: error != .cancelled, needsSettings: needsSettings)

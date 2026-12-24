@@ -33,7 +33,7 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
         prefix = config.rootComponents
         pathStyle = config.pathStyle
         signer = SigV4Signer(accessKey: config.username, secretKey: secretKey, region: config.region)
-        http = HTTPClient()
+        http = HTTPClient(origin: url)
         self.resumeStore = resumeStore
     }
 
@@ -133,7 +133,7 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
         }
         var page = ListPage()
         for item in root.all("Contents") {
-            guard let key = item.value("Key") else { continue }
+            guard let key = item.child("Key")?.text else { continue }
             page.keys.append(key)
             if key == listPrefix { continue } // the folder's own marker
             if key.hasSuffix("/") {
@@ -147,10 +147,16 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
                                           modified: HTTPDate.parse(item.value("LastModified")), etag: etag))
         }
         for common in root.all("CommonPrefixes") {
-            guard let p = common.value("Prefix").flatMap(path(forKey:)) else { continue }
+            guard let p = (common.child("Prefix")?.text).flatMap(path(forKey:)) else { continue }
             page.folders.append(RemoteEntry(path: p, isDirectory: true))
         }
-        if root.value("IsTruncated") == "true" { page.nextToken = root.value("NextContinuationToken") }
+        if root.value("IsTruncated") == "true" {
+            // Part of a listing must never pass for all of it: the missing files would look deleted.
+            guard let next = root.value("NextContinuationToken"), !next.isEmpty, next != token else {
+                throw RemoteError.protocolError("Incomplete bucket listing")
+            }
+            page.nextToken = next
+        }
         return page
     }
 
@@ -193,8 +199,18 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
     public func download(_ path: RemotePath, to destination: URL, range: Range<Int64>?, progress: TransferProgress?) async throws {
         var headers: [String: String] = [:]
         if let range { headers["Range"] = "bytes=\(range.lowerBound)-\(range.upperBound - 1)" }
-        let req = try request(method: "GET", key: key(for: path), headers: headers)
-        let (temp, response) = try await http.download(req, progress: progress)
+        var (temp, response) = try await http.download(try request(method: "GET", key: key(for: path), headers: headers), progress: progress)
+        if (200..<300).contains(response.status), response.isCompressed {
+            // Stored with `Content-Encoding: gzip`, which URLSession has just unpacked. Ask again without the label, so
+            // the Mac gets the bytes the server has.
+            try? FileManager.default.removeItem(at: temp)
+            let plain = try request(method: "GET", key: key(for: path), query: [("response-content-encoding", "identity")], headers: headers)
+            (temp, response) = try await http.download(plain, progress: progress)
+            if (200..<300).contains(response.status), response.isCompressed {
+                try? FileManager.default.removeItem(at: temp)
+                throw RemoteError.protocolError("compressed object")
+            }
+        }
         guard (200..<300).contains(response.status) else { throw Self.error(from: response) }
         defer { try? FileManager.default.removeItem(at: temp) }
         if let range, response.status == 206 {
@@ -317,7 +333,7 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
     }
 
     public func createDirectory(_ path: RemotePath) async throws -> RemoteEntry {
-        if (try? await stat(path)) != nil { throw RemoteError.alreadyExists }
+        try await requireNothing(at: path)
         let req = try request(method: "PUT", key: key(for: path, directory: true))
         let response = try await http.data(req, body: Data())
         try check(response)
@@ -325,7 +341,7 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
     }
 
     public func move(_ from: RemotePath, to: RemotePath, isDirectory: Bool) async throws -> RemoteEntry {
-        if (try? await stat(to)) != nil { throw RemoteError.alreadyExists }
+        try await requireNothing(at: to)
         if !isDirectory {
             try await copyObject(from: key(for: from), to: key(for: to))
             try await deleteKey(key(for: from))
@@ -335,15 +351,19 @@ public final class S3Store: RemoteStore, @unchecked Sendable {
         let sourcePrefix = key(for: from, directory: true)
         let destPrefix = key(for: to, directory: true)
         let keys = try await allKeys(under: sourcePrefix)
+        guard !keys.isEmpty else { throw RemoteError.notFound }
         for k in keys {
             try Task.checkCancellation()
             try await copyObject(from: k, to: destPrefix + k.dropFirst(sourcePrefix.count))
         }
-        if !keys.contains(sourcePrefix) {
-            _ = try await createDirectory(to)
-        }
         try await deleteKeys(keys)
         return RemoteEntry(path: to, isDirectory: true)
+    }
+
+    /// Throws `alreadyExists` when something is at `path`, and any other error when that couldn't be checked.
+    private func requireNothing(at path: RemotePath) async throws {
+        do { _ = try await stat(path) } catch RemoteError.notFound { return }
+        throw RemoteError.alreadyExists
     }
 
     private func copyObject(from source: String, to destination: String) async throws {

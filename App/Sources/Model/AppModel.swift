@@ -177,13 +177,17 @@ final class AppModel {
 
     // MARK: - Adding, editing, removing
 
-    /// Checks the details against the server. For SFTP, returns the host key seen when none was trusted yet.
+    /// Checks the details against the server. For an SFTP server with no trusted key yet, returns the key it showed;
+    /// nothing was signed in to, so call it again with that key trusted.
     func test(_ config: ConnectionConfig, secret: ConnectionSecret) async throws -> String? {
-        let seen = HostKeyBox()
-        let store = try StoreFactory.make(config: config, secret: secret, onHostKey: { seen.set($0) })
+        let store = try StoreFactory.make(config: config, secret: secret)
         defer { Task { await store.close() } }
-        try await store.validate()
-        return seen.value
+        do {
+            try await store.validate()
+            return nil
+        } catch RemoteError.hostKeyUnknown(let key) {
+            return key
+        }
     }
 
     func save(_ config: ConnectionConfig, secret: ConnectionSecret?) async throws {
@@ -282,11 +286,4 @@ final class AppModel {
         }
         launchAtLogin = SMAppService.mainApp.status == .enabled
     }
-}
-
-private final class HostKeyBox: @unchecked Sendable {
-    private let lock = NSLock()
-    private var key: String?
-    func set(_ value: String) { lock.lock(); key = value; lock.unlock() }
-    var value: String? { lock.lock(); defer { lock.unlock() }; return key }
 }

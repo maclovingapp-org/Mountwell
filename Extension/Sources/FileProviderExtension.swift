@@ -103,11 +103,12 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
                 return Progress()
             }
             let size = Int(record.size)
-            let align = max(alignment, 1)
-            // Read ahead generously (8 MB) so sequential readers don't wait on every block.
-            let start = (requestedRange.location / align) * align
-            let wanted = max(requestedRange.location + requestedRange.length, start + 8 * 1024 * 1024)
-            let end = min(((wanted + align - 1) / align) * align, size)
+            // Read ahead generously (8 MB) so sequential readers don't wait on every block. A request outside the
+            // file (it shrank, or it's empty) gets the whole file.
+            let range = PartialRange.aligned(location: requestedRange.location, length: requestedRange.length,
+                                             alignment: alignment, fileSize: size) ?? 0..<size
+            let start = range.lowerBound
+            let end = range.upperBound
             let whole = start == 0 && end >= size
             if options.contains(.strictVersioning), Data(record.contentVersion.utf8) != requestedVersion.contentVersion {
                 completionHandler(nil, nil, NSRange(location: 0, length: 0), [], NSFileProviderError(.versionNoLongerAvailable))
@@ -118,7 +119,7 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
                 let updated = try await context.engine.fetch(id: id, to: url, range: whole ? nil : Int64(start)..<Int64(end)) { done in
                     progress.completedUnitCount = done
                 }
-                let range = whole ? NSRange(location: 0, length: size) : NSRange(location: start, length: end - start)
+                let range = whole ? NSRange(location: 0, length: Int(updated.size)) : NSRange(location: start, length: end - start)
                 handler.value(url, context.item(for: updated), range, whole ? [] : [], nil)
             }, onError: { handler.value(nil, nil, NSRange(location: 0, length: 0), [], $0) })
         } catch {

@@ -6,8 +6,7 @@ public enum StoreFactory {
     public static func make(
         config: ConnectionConfig,
         secret: ConnectionSecret?,
-        resumeStore: UploadResumeStore? = nil,
-        onHostKey: (@Sendable (String) -> Void)? = nil
+        resumeStore: UploadResumeStore? = nil
     ) throws -> RemoteStore {
         switch config.kind {
         case .s3:
@@ -15,7 +14,7 @@ public enum StoreFactory {
         case .webdav:
             return try WebDAVStore(config: config, secret: secret)
         case .sftp:
-            return try SFTPStore(config: config, secret: secret ?? ConnectionSecret(), onHostKey: onHostKey)
+            return try SFTPStore(config: config, secret: secret ?? ConnectionSecret())
         }
     }
 }

@@ -17,6 +17,14 @@ struct ConnectionEditor: View {
     @State private var portText = ""
     @State private var phase: Phase = .editing
     @State private var showProblems = false
+    /// The server key confirmed in this sheet, and the server it belongs to.
+    @State private var confirmedKey: ConfirmedKey?
+
+    private struct ConfirmedKey {
+        var address: String
+        var port: Int?
+        var key: String
+    }
 
     enum Phase: Equatable {
         case editing
@@ -233,6 +241,9 @@ struct ConnectionEditor: View {
         if c.kind != .sftp { c.trustedHostKey = nil }
         // A changed SFTP server address means a new server to trust.
         if c.kind == .sftp, let old = request.existing, old.address != c.address || old.port != c.port { c.trustedHostKey = nil }
+        if c.kind == .sftp, let confirmedKey, confirmedKey.address == c.address, confirmedKey.port == c.port {
+            c.trustedHostKey = confirmedKey.key
+        }
         return c
     }
 
@@ -243,7 +254,7 @@ struct ConnectionEditor: View {
         let secret = effectiveSecret ?? ConnectionSecret()
         phase = .checking
         do {
-            if let newKey = try await model.test(candidate, secret: secret), candidate.trustedHostKey == nil {
+            if let newKey = try await model.test(candidate, secret: secret) {
                 phase = .confirmHostKey(newKey)
                 return
             }
@@ -257,14 +268,9 @@ struct ConnectionEditor: View {
     }
 
     private func save(trusting key: String) async {
-        var candidate = normalized()
-        candidate.trustedHostKey = key
-        phase = .checking
-        do {
-            try await model.save(candidate, secret: enteredSecret)
-            dismiss()
-        } catch {
-            phase = .failed("Mountwell couldn't save the connection. Try again.")
-        }
+        let server = normalized()
+        confirmedKey = ConfirmedKey(address: server.address, port: server.port, key: key)
+        // Signs in for the first time, now that the server is known.
+        await check()
     }
 }

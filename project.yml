@@ -11,9 +11,7 @@ configFiles:
 packages:
   MountwellKit:
     path: Packages/MountwellKit
-  # The shared Macloving kit (0.6.0): About window, onboarding template, updates. Referenced by
-  # its local checkout because the private GitHub repository can't be fetched from the command line here
-  # (see docs/DECISIONS.md); the release script builds on this Mac, where the path exists.
+  # The shared Macloving kit: About window, onboarding template, updates (brings Sparkle 2.11.1 or later).
   MaclovingKit:
     url: https://github.com/maclovingapp-org/macloving-kit
     from: 1.0.0

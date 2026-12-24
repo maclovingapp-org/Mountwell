@@ -20,10 +20,10 @@ public final class WebDAVStore: RemoteStore, @unchecked Sendable {
         let password = secret?.password ?? ""
         if !config.username.isEmpty {
             authorization = "Basic " + Data("\(config.username):\(password)".utf8).base64EncodedString()
-            http = HTTPClient(credential: URLCredential(user: config.username, password: password, persistence: .forSession))
+            http = HTTPClient(credential: URLCredential(user: config.username, password: password, persistence: .forSession), origin: url)
         } else {
             authorization = nil
-            http = HTTPClient()
+            http = HTTPClient(origin: url)
         }
     }
 
@@ -120,7 +120,9 @@ public final class WebDAVStore: RemoteStore, @unchecked Sendable {
 
     public func list(_ directory: RemotePath) async throws -> [RemoteEntry] {
         let entries = try await propfind(directory, depth: "1", directoryHint: true)
-        guard !entries.isEmpty else { throw RemoteError.notFound }
+        // A folder's listing always includes the folder itself. Without it, the answer wasn't understood; that isn't
+        // "the folder is gone".
+        guard !entries.isEmpty else { throw RemoteError.protocolError("Unreadable folder listing") }
         return entries.filter { $0.path != directory && $0.path.parent == directory }.sorted { $0.path < $1.path }
     }
 

@@ -16,8 +16,9 @@ public struct RemotePath: Hashable, Sendable, Codable, Comparable, CustomStringC
     /// Parses `/a/b/c` (leading and trailing slashes optional). Unsafe components are rejected.
     public init?(_ string: String) {
         var parts: [String] = []
-        for raw in string.split(separator: "/", omittingEmptySubsequences: true) {
-            let part = String(raw)
+        // Split on the byte, not the character: "/" followed by a combining accent is a different character.
+        for raw in string.utf8.split(separator: UInt8(ascii: "/"), omittingEmptySubsequences: true) {
+            let part = String(Substring(raw))
             guard RemotePath.isValidName(part) else { return nil }
             parts.append(part)
         }
@@ -25,7 +26,7 @@ public struct RemotePath: Hashable, Sendable, Codable, Comparable, CustomStringC
     }
 
     public static func isValidName(_ name: String) -> Bool {
-        !name.isEmpty && name != "." && name != ".." && !name.contains("/") && !name.contains("\0")
+        !name.isEmpty && name != "." && name != ".." && !name.utf8.contains { $0 == UInt8(ascii: "/") || $0 == 0 }
     }
 
     public var isRoot: Bool { components.isEmpty }

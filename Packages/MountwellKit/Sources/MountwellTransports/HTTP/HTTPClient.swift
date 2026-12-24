@@ -5,8 +5,9 @@ import MountwellCore
 final class HTTPClient: Sendable {
     let session: URLSession
 
-    /// `credential` answers Digest and other challenges the preemptive Basic header doesn't cover.
-    init(timeout: TimeInterval = 60, credential: URLCredential? = nil) {
+    /// `credential` answers Digest and other challenges the preemptive Basic header doesn't cover, and only from
+    /// `origin`, the server the person entered.
+    init(timeout: TimeInterval = 60, credential: URLCredential? = nil, origin: URL) {
         let config = URLSessionConfiguration.ephemeral
         config.timeoutIntervalForRequest = timeout
         config.timeoutIntervalForResource = 7 * 24 * 3600
@@ -15,7 +16,7 @@ final class HTTPClient: Sendable {
         config.requestCachePolicy = .reloadIgnoringLocalCacheData
         config.urlCache = nil
         config.httpCookieStorage = nil
-        session = URLSession(configuration: config, delegate: credential.map(ChallengeDelegate.init), delegateQueue: nil)
+        session = URLSession(configuration: config, delegate: SessionDelegate(credential: credential, origin: origin), delegateQueue: nil)
     }
 
     deinit { session.invalidateAndCancel() }
@@ -24,6 +25,12 @@ final class HTTPClient: Sendable {
         var status: Int
         var headers: [String: String]
         var body: Data
+
+        /// The body came with a compression label, so URLSession unpacked it.
+        var isCompressed: Bool {
+            let encoding = header("Content-Encoding")?.lowercased() ?? ""
+            return ["gzip", "deflate", "br", "zstd"].contains { encoding.contains($0) }
+        }
 
         func header(_ name: String) -> String? {
             headers.first { $0.key.caseInsensitiveCompare(name) == .orderedSame }?.value
@@ -137,16 +144,56 @@ final class HTTPClient: Sendable {
     }
 }
 
-/// Answers server authentication challenges with the connection's credential, once per task.
-private final class ChallengeDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
-    let credential: URLCredential
-    init(_ credential: URLCredential) { self.credential = credential }
+/// Scheme, host and port: where a connection's sign-in details may be sent.
+struct HTTPOrigin: Equatable, Sendable {
+    let scheme: String
+    let host: String
+    let port: Int
+
+    init(scheme: String?, host: String?, port: Int?) {
+        self.scheme = scheme?.lowercased() ?? ""
+        self.host = (host ?? "").lowercased().trimmingCharacters(in: CharacterSet(charactersIn: "[]"))
+        self.port = port ?? (self.scheme == "http" ? 80 : 443)
+    }
+
+    init(_ url: URL) { self.init(scheme: url.scheme, host: url.host, port: url.port) }
+
+    /// The request to follow a redirect with, or nil to refuse it.
+    /// Another server never gets the sign-in details, and a redirect never drops from https to http.
+    func redirected(_ request: URLRequest) -> URLRequest? {
+        guard let url = request.url else { return nil }
+        if HTTPOrigin(url) == self { return request }
+        guard url.scheme?.lowercased() == "https" else { return nil }
+        var clean = request
+        for header in ["Authorization", "x-amz-security-token"] { clean.setValue(nil, forHTTPHeaderField: header) }
+        return clean
+    }
+}
+
+/// Answers server authentication challenges with the connection's credential, once per task, and checks redirects.
+private final class SessionDelegate: NSObject, URLSessionTaskDelegate, @unchecked Sendable {
+    let credential: URLCredential?
+    let origin: HTTPOrigin
+
+    init(credential: URLCredential?, origin: URL) {
+        self.credential = credential
+        self.origin = HTTPOrigin(origin)
+    }
+
+    func urlSession(_ session: URLSession, task: URLSessionTask, willPerformHTTPRedirection response: HTTPURLResponse,
+                    newRequest request: URLRequest) async -> URLRequest? {
+        origin.redirected(request)
+    }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didReceive challenge: URLAuthenticationChallenge) async -> (URLSession.AuthChallengeDisposition, URLCredential?) {
         switch challenge.protectionSpace.authenticationMethod {
         case NSURLAuthenticationMethodHTTPBasic, NSURLAuthenticationMethodHTTPDigest, NSURLAuthenticationMethodNTLM:
             // A second failure means the credential is wrong: let the 401 through so it is reported as such.
-            if challenge.previousFailureCount > 0 { return (.performDefaultHandling, nil) }
+            let space = challenge.protectionSpace
+            guard let credential, challenge.previousFailureCount == 0, !space.isProxy(),
+                  HTTPOrigin(scheme: space.protocol, host: space.host, port: space.port) == origin else {
+                return (.performDefaultHandling, nil)
+            }
             return (.useCredential, credential)
         default:
             return (.performDefaultHandling, nil)

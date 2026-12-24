@@ -352,15 +352,12 @@
 				LastUpgradeCheck = 1430;
 				TargetAttributes = {
 					16C813DD58E24A76625D14A1 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					8CBD04F8A3AC8D97E6CAC8F7 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 					A945C8B590A37B0DCE4127F2 = {
-						DevelopmentTeam = "";
 						ProvisioningStyle = Automatic;
 					};
 				};
@@ -375,7 +372,7 @@
 			mainGroup = 371361A635843D924DC6887C;
 			minimizedProjectReferenceProxies = 1;
 			packageReferences = (
-				F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */,
+				F7EB26DD952CB6B51B37DDA6 /* XCRemoteSwiftPackageReference "MaclovingKit" */,
 				8849C7659F3E11038E4F4412 /* XCLocalSwiftPackageReference "Packages/MountwellKit" */,
 			);
 			preferredProjectObjectVersion = 77;
@@ -771,7 +768,7 @@
 /* End XCLocalSwiftPackageReference section */
 
 /* Begin XCRemoteSwiftPackageReference section */
-		F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */ = {
+		F7EB26DD952CB6B51B37DDA6 /* XCRemoteSwiftPackageReference "MaclovingKit" */ = {
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/maclovingapp-org/macloving-kit";
 			requirement = {
@@ -784,7 +781,7 @@
 /* Begin XCSwiftPackageProductDependency section */
 		4EACA28BE0EF1A8281B272D9 /* MaclovingKit */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = F7EB26DD952CB6B51B37DDA6 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingKit;
 		};
 		62C8852D3982C93D329912C8 /* MountwellTransports */ = {
@@ -805,7 +802,7 @@
 		};
 		EA73FE247BDC7F495A24D43A /* MaclovingOnboarding */ = {
 			isa = XCSwiftPackageProductDependency;
-			package = F3A10F5D506298C068953087 /* XCRemoteSwiftPackageReference "macloving-kit" */;
+			package = F7EB26DD952CB6B51B37DDA6 /* XCRemoteSwiftPackageReference "MaclovingKit" */;
 			productName = MaclovingOnboarding;
 		};
 /* End XCSwiftPackageProductDependency section */

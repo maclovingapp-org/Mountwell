@@ -6,6 +6,8 @@ import MountwellCore
 enum Fixtures {
     static var isEnabled: Bool {
         #if DEBUG
+        // Unit tests run inside the app: never load real connections, windows or Finder locations there.
+        if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil { return true }
         return UserDefaults.standard.bool(forKey: "MountwellFixtures") || ProcessInfo.processInfo.arguments.contains("-MountwellSnapshots")
         #else
         return false

@@ -40,12 +40,15 @@ final class XMLElementNode {
     private final class Builder: NSObject, XMLParserDelegate {
         var root: XMLElementNode?
         var stack: [XMLElementNode] = []
+        static let maximumDepth = 64
 
         func parser(_ parser: XMLParser, didStartElement elementName: String, namespaceURI: String?, qualifiedName qName: String?, attributes attributeDict: [String: String] = [:]) {
             let local = elementName.split(separator: ":").last.map(String.init) ?? elementName
             let node = XMLElementNode(name: local, namespace: namespaceURI)
             if let parent = stack.last { parent.children.append(node) } else { root = node }
             stack.append(node)
+            // Real answers are a handful of levels deep. Freeing a tree this code let grow without limit overflows the stack.
+            if stack.count > Self.maximumDepth { parser.abortParsing() }
         }
 
         func parser(_ parser: XMLParser, foundCharacters string: String) {

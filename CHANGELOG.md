@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.0.1 — 2026-12-24
+
+- Important security fix: a malicious SFTP server could corrupt Mountwell's memory while connecting. Please update.
+- A server's identity is confirmed before your sign-in is sent.
+- Deleting a folder no longer follows links out of it.
+- Interrupted downloads resume without gaps.
+- Renaming folders in very large locations is much faster.
+
 ## 1.0.0 — 2026-11-14
 
 - First release of Mountwell.

@@ -1,6 +1,5 @@
 @preconcurrency import Citadel
 import Crypto
-import _CryptoExtras
 import Foundation
 import MountwellCore
 import NIOCore
@@ -17,9 +16,9 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
     static let chunkSize = 64 * 1024
     static let pipelineDepth = 16
 
-    /// - Parameter onHostKey: called with the server's key (OpenSSH format) when no key was trusted yet,
-    ///   so the caller can save it. A different key than the trusted one fails with `hostKeyChanged`.
-    public init(config: ConnectionConfig, secret: ConnectionSecret, onHostKey: (@Sendable (String) -> Void)? = nil) throws {
+    /// The server must show `config.trustedHostKey`. A different key fails with `hostKeyChanged`; with none trusted
+    /// yet, connecting fails with `hostKeyUnknown` before signing in, so a person can confirm the key first.
+    public init(config: ConnectionConfig, secret: ConnectionSecret) throws {
         let host = config.address.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !host.isEmpty else { throw RemoteError.invalidConfiguration("Enter the server's host name.") }
         let auth: SFTPConnection.Auth
@@ -32,7 +31,7 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
             auth = .key(key, passphrase: secret.privateKeyPassphrase)
         }
         connection = SFTPConnection(host: host, port: config.port ?? 22, username: config.username, auth: auth,
-                                    trustedHostKey: config.trustedHostKey, onHostKey: onHostKey)
+                                    trustedHostKey: config.trustedHostKey)
         rootFolder = config.remoteFolder.trimmingCharacters(in: .whitespacesAndNewlines)
     }
 
@@ -54,7 +53,7 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
 
     public func list(_ directory: RemotePath) async throws -> [RemoteEntry] {
         let dirPath = try await absolute(directory)
-        let names = try await connection.run { sftp in try await sftp.listDirectory(atPath: dirPath) }
+        let names = try await connection.listDirectory(dirPath)
         var entries: [RemoteEntry] = []
         var symlinks: [String] = []
         for name in names {
@@ -72,8 +71,15 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
         for filename in symlinks {
             let childPath = directory.appending(filename)
             let target = try await absolute(childPath)
-            if let attributes = try? await connection.run({ sftp in try await sftp.getAttributes(at: target) }) {
+            do {
+                let attributes = try await connection.run { sftp in try await sftp.getAttributes(at: target) }
                 entries.append(Self.entry(childPath, attributes))
+            } catch {
+                // Broken or off limits. A dropped connection is different: leaving the link out would look like a deletion.
+                switch Self.map(error) as? RemoteError {
+                case .notFound, .forbidden, .server: continue
+                default: throw error
+                }
             }
         }
         return entries.sorted { $0.path < $1.path }
@@ -109,7 +115,8 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
                         end = range.upperBound
                     } else {
                         start = 0
-                        end = Int64(try await file.readAttributes().size ?? 0)
+                        guard let size = try await file.readAttributes().size else { throw RemoteError.protocolError("no file size") }
+                        end = Int64(clamping: size)
                     }
                     try await Self.pipelinedRead(file: file, from: start, to: end, writer: writerBox, progress: progress)
                     try await file.close()
@@ -128,7 +135,8 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
     }
 
     /// Reads [start, end) with several requests in flight, writing each chunk at its offset.
-    /// Reads past the size known at open (a file that grew) continue until the server reports the end.
+    /// A server may answer with fewer bytes than asked for, so each chunk is read until it's complete. A file that
+    /// ends early fails the download: a gap would otherwise be saved as zeros.
     private static func pipelinedRead(file: SFTPFile, from start: Int64, to end: Int64, writer: HandleBox, progress: TransferProgress?) async throws {
         var next = start
         var done: Int64 = 0
@@ -140,12 +148,15 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
                 let length = UInt32(min(chunk, end - offset))
                 next += Int64(length)
                 group.addTask {
-                    var buffer = try await file.read(from: UInt64(offset), length: length)
-                    let count = buffer.readableBytes
-                    if let bytes = buffer.readBytes(length: count) {
-                        try writer.write(Data(bytes), at: offset)
+                    var got = 0
+                    while got < Int(length) {
+                        let buffer = try await file.read(from: UInt64(offset) + UInt64(got), length: length - UInt32(got))
+                        let count = buffer.readableBytes
+                        guard count > 0, count <= Int(length) - got else { throw RemoteError.protocolError("incomplete file data") }
+                        try writer.write(Data(buffer.readableBytesView), at: offset + Int64(got))
+                        got += count
                     }
-                    return (offset, count)
+                    return (offset, got)
                 }
             }
             for _ in 0..<pipelineDepth { schedule() }
@@ -164,7 +175,7 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
         let finalPath = try await absolute(path)
         let parentPath = try await absolute(path.parent)
         // The temporary name depends on the local file version, so an interrupted upload resumes where it stopped.
-        let digest = SHA256.hash(data: Data((path.string + localKey).utf8)).prefix(6).map { String(format: "%02x", $0) }.joined()
+        let digest = SHA256.hash(data: Data(("v2" + path.string + localKey).utf8)).prefix(6).map { String(format: "%02x", $0) }.joined()
         let tempPath = (parentPath == "/" ? "" : parentPath) + "/.\(path.name.prefix(80)).mountwell-\(digest).part"
 
         let reader = try FileHandle(forReadingFrom: source)
@@ -173,10 +184,8 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
         do {
             try await connection.run { sftp in
                 var resumeFrom: Int64 = 0
-                if let attributes = try? await sftp.getAttributes(at: tempPath), let existing = attributes.size, Int64(existing) <= size {
-                    // Resume, but re-send the last chunk in case it was cut short.
-                    resumeFrom = max(0, Int64(existing) - Int64(Self.chunkSize))
-                    resumeFrom -= resumeFrom % Int64(Self.chunkSize)
+                if let attributes = try? await sftp.getAttributes(at: tempPath), let existing = attributes.size, existing <= UInt64(size) {
+                    resumeFrom = Self.resumeOffset(existing: Int64(existing))
                 }
                 let flags: SFTPOpenFileFlags = resumeFrom > 0 ? [.write] : [.write, .create, .truncate]
                 let file = try await sftp.openFile(filePath: tempPath, flags: flags)
@@ -199,30 +208,45 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
         }
     }
 
+    /// Where to continue an interrupted upload. Chunks arrive out of order, so anything in the last window may be a
+    /// gap; `pipelinedWrite` never writes further ahead than one window past the first unfinished chunk.
+    static func resumeOffset(existing: Int64) -> Int64 {
+        let chunk = Int64(chunkSize)
+        let safe = existing - Int64(pipelineDepth) * chunk
+        return safe <= 0 ? 0 : safe - safe % chunk
+    }
+
     private static func pipelinedWrite(file: SFTPFile, reader: HandleBox, from start: Int64, size: Int64, progress: TransferProgress?) async throws {
         var next = start
         var done = start
         progress?(done)
         let chunk = Int64(chunkSize)
-        try await withThrowingTaskGroup(of: Int.self) { group in
+        try await withThrowingTaskGroup(of: (Int64, Int).self) { group in
+            var unfinished = Set<Int64>()
             func schedule() throws {
-                guard next < size else { return }
+                guard next < size, next < (unfinished.min() ?? next) + Int64(pipelineDepth) * chunk else { return }
                 let offset = next
                 let length = Int(min(chunk, size - offset))
                 next += Int64(length)
                 let data = try reader.read(at: offset, length: length)
                 guard data.count == length else { throw RemoteError.localFileChanged }
+                unfinished.insert(offset)
                 group.addTask {
                     try await file.write(ByteBuffer(bytes: data), at: UInt64(offset))
-                    return length
+                    return (offset, length)
                 }
             }
             for _ in 0..<pipelineDepth { try schedule() }
-            while let count = try await group.next() {
+            while let (offset, count) = try await group.next() {
                 try Task.checkCancellation()
+                unfinished.remove(offset)
                 done += Int64(count)
                 progress?(done)
-                try schedule()
+                while unfinished.count < pipelineDepth {
+                    let before = next
+                    try schedule()
+                    if next == before { break }
+                }
             }
         }
     }
@@ -231,14 +255,17 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
     /// aside first and restored if anything fails.
     private func replace(_ temp: String, over final: String) async throws {
         try await connection.run { sftp in
+            let aside = final + ".mountwell-old-\(UUID().uuidString.prefix(8))"
             do {
                 try await sftp.rename(at: temp, to: final)
                 return
             } catch {
-                // Probably exists: move the old one aside.
+                // Probably exists: move the old one aside. If that can't be done either, the first error is the real one.
+                do { try await sftp.rename(at: final, to: aside) } catch let second {
+                    if case RemoteError.unreachable = SFTPStore.map(second) { throw second }
+                    throw error
+                }
             }
-            let aside = final + ".mountwell-old-\(UUID().uuidString.prefix(8))"
-            try await sftp.rename(at: final, to: aside)
             do {
                 try await sftp.rename(at: temp, to: final)
             } catch {
@@ -263,29 +290,53 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
     public func move(_ from: RemotePath, to: RemotePath, isDirectory: Bool) async throws -> RemoteEntry {
         let source = try await absolute(from)
         let destination = try await absolute(to)
-        if (try? await stat(to)) != nil { throw RemoteError.alreadyExists }
+        do {
+            _ = try await stat(to)
+            throw RemoteError.alreadyExists
+        } catch RemoteError.notFound {
+            // Free to use.
+        }
         try await connection.run { sftp in try await sftp.rename(at: source, to: destination) }
         return try await stat(to)
     }
 
     public func delete(_ path: RemotePath, isDirectory: Bool) async throws {
         let target = try await absolute(path)
-        if !isDirectory {
-            do {
-                try await connection.run { sftp in try await sftp.remove(at: target) }
-            } catch {
-                if case RemoteError.notFound = Self.map(error) { return }
-                throw Self.map(error)
-            }
-            return
+        // A link to a folder looks like a folder in Finder. Deleting it removes the link, never what it points to.
+        if isDirectory, try await !isLink(path) {
+            try await deleteTree(target)
+        } else {
+            try await deleteFile(target)
         }
-        // Depth first: children, then the folder.
-        let children = try await list(path)
-        for child in children {
+    }
+
+    private func deleteFile(_ target: String) async throws {
+        do {
+            try await connection.run { sftp in try await sftp.remove(at: target) }
+        } catch {
+            if case RemoteError.notFound = Self.map(error) { return }
+            throw Self.map(error)
+        }
+    }
+
+    /// Depth first: children, then the folder. Works on the listing's own attributes, which describe a link itself.
+    private func deleteTree(_ folder: String) async throws {
+        for component in try await connection.listDirectory(folder).flatMap(\.components) {
+            let name = component.filename
+            if name == "." || name == ".." { continue }
             try Task.checkCancellation()
-            try await delete(child.path, isDirectory: child.isDirectory)
+            guard RemotePath.isValidName(name) else { throw RemoteError.protocolError("invalid file name") }
+            let child = (folder == "/" ? "" : folder) + "/" + name
+            if Self.isDirectory(component.attributes) { try await deleteTree(child) } else { try await deleteFile(child) }
         }
-        try await connection.run { sftp in try await sftp.rmdir(at: target) }
+        try await connection.run { sftp in try await sftp.rmdir(at: folder) }
+    }
+
+    /// Whether the item itself is a symbolic link (`stat` follows links; a folder listing doesn't).
+    private func isLink(_ path: RemotePath) async throws -> Bool {
+        if path.isRoot { return false }
+        let siblings = try await connection.listDirectory(try await absolute(path.parent)).flatMap(\.components)
+        return siblings.contains { $0.filename == path.name && Self.isSymlink($0.attributes) }
     }
 
     public func close() async {
@@ -306,7 +357,7 @@ public final class SFTPStore: RemoteStore, @unchecked Sendable {
 
     static func entry(_ path: RemotePath, _ attributes: SFTPFileAttributes) -> RemoteEntry {
         let isDir = isDirectory(attributes)
-        return RemoteEntry(path: path, isDirectory: isDir, size: isDir ? 0 : Int64(attributes.size ?? 0),
+        return RemoteEntry(path: path, isDirectory: isDir, size: isDir ? 0 : Int64(clamping: attributes.size ?? 0),
                            modified: attributes.accessModificationTime?.modificationTime)
     }
 
@@ -386,20 +437,32 @@ actor SFTPConnection {
     let username: String
     let auth: Auth
     let trustedHostKey: String?
-    let onHostKey: (@Sendable (String) -> Void)?
 
     private var client: SSHClient?
     private var sftp: SFTPClient?
     private var root: String?
     private var connecting: Task<SFTPClient, Error>?
+    private var lister: Lister?
+    private var closed = false
+    private var openingLister: Task<Lister, Error>?
 
-    init(host: String, port: Int, username: String, auth: Auth, trustedHostKey: String?, onHostKey: (@Sendable (String) -> Void)?) {
+    /// Citadel never closes the folder handles it opens, and a server only has so many. So folders are listed on a
+    /// channel of their own that is replaced regularly; closing a channel makes the server free its handles.
+    private final class Lister: @unchecked Sendable { // only ever touched on this actor
+        let sftp: SFTPClient
+        var uses = 0
+        var active = 0
+        init(_ sftp: SFTPClient) { self.sftp = sftp }
+    }
+
+    static let listingsPerChannel = 50
+
+    init(host: String, port: Int, username: String, auth: Auth, trustedHostKey: String?) {
         self.host = host
         self.port = port
         self.username = username
         self.auth = auth
         self.trustedHostKey = trustedHostKey
-        self.onHostKey = onHostKey
     }
 
     func resolvedRoot(_ folder: String) async throws -> String {
@@ -423,7 +486,7 @@ actor SFTPConnection {
         } catch {
             let mapped = SFTPStore.map(error)
             if case RemoteError.unreachable = mapped {
-                drop()
+                drop(client)
                 let fresh = try await sftpClient()
                 do { return try await body(fresh) } catch { throw SFTPStore.map(error) }
             }
@@ -431,10 +494,68 @@ actor SFTPConnection {
         }
     }
 
-    private func drop() {
+    /// Lists a folder, reconnecting once if the connection had dropped.
+    func listDirectory(_ path: String) async throws -> [SFTPMessage.Name] {
+        do {
+            return try await listOnce(path)
+        } catch {
+            guard case RemoteError.unreachable = error else { throw error }
+            return try await listOnce(path)
+        }
+    }
+
+    private func listOnce(_ path: String) async throws -> [SFTPMessage.Name] {
+        let main = try await sftpClient()
+        let current = try await currentLister()
+        current.uses += 1
+        current.active += 1
+        defer {
+            current.active -= 1
+            retireIfDone(current)
+        }
+        do {
+            return try await current.sftp.listDirectory(atPath: path)
+        } catch {
+            let mapped = SFTPStore.map(error)
+            if case RemoteError.unreachable = mapped {
+                if lister === current { lister = nil }
+                drop(main)
+            }
+            throw mapped
+        }
+    }
+
+    private func currentLister() async throws -> Lister {
+        if let lister, lister.uses < Self.listingsPerChannel, lister.sftp.isActive { return lister }
+        if let openingLister { return try await openingLister.value }
+        guard let client else { throw RemoteError.unreachable("connection closed") }
+        let old = lister
+        lister = nil
+        if let old { retireIfDone(old) }
+        let task = Task { () async throws -> Lister in
+            do { return Lister(try await client.openSFTP()) } catch { throw SFTPStore.map(error) }
+        }
+        openingLister = task
+        defer { openingLister = nil }
+        let fresh = try await task.value
+        lister = fresh
+        return fresh
+    }
+
+    /// Closes a listing channel that was replaced, once nothing uses it.
+    private func retireIfDone(_ old: Lister) {
+        guard old !== lister, old.active == 0 else { return }
+        let sftp = old.sftp
+        Task.detached { try? await sftp.close() }
+    }
+
+    /// Forgets a connection that dropped, unless another operation already replaced it.
+    private func drop(_ failed: SFTPClient) {
+        guard sftp === failed else { return }
         let old = UncheckedBox((client, sftp))
         client = nil
         sftp = nil
+        lister = nil
         Task.detached {
             try? await old.value.1?.close()
             try? await old.value.0?.close()
@@ -442,6 +563,8 @@ actor SFTPConnection {
     }
 
     func close() async {
+        closed = true
+        lister = nil
         try? await sftp?.close()
         try? await client?.close()
         sftp = nil
@@ -449,6 +572,8 @@ actor SFTPConnection {
     }
 
     private func sftpClient() async throws -> SFTPClient {
+        // An operation still running when the store was closed must not open a new connection.
+        if closed { throw RemoteError.unreachable("closed") }
         if let sftp, client?.isConnected == true { return sftp }
         if let connecting { return try await connecting.value }
         let task = Task { try await self.connect() }
@@ -465,17 +590,22 @@ actor SFTPConnection {
         case .key(let text, let passphrase):
             method = try Self.keyMethod(username: username, key: text, passphrase: passphrase)
         }
-        let validator = HostKeyCheck(trusted: trustedHostKey, onNewKey: onHostKey)
+        let validator = HostKeyCheck(trusted: trustedHostKey)
         do {
             let client = try await SSHClient.connect(
                 host: host, port: port, authenticationMethod: method,
                 hostKeyValidator: .custom(validator), reconnect: .never, connectTimeout: .seconds(20)
             )
-            let sftp = try await client.openSFTP()
+            let sftp: SFTPClient
+            do { sftp = try await client.openSFTP() } catch {
+                try? await client.close()
+                throw error
+            }
             self.client = client
             self.sftp = sftp
             return sftp
         } catch {
+            if let key = validator.unknownKey { throw RemoteError.hostKeyUnknown(key: key) }
             if let mismatch = validator.mismatchFingerprint { throw RemoteError.hostKeyChanged(fingerprint: mismatch) }
             throw SFTPStore.map(error)
         }
@@ -495,15 +625,15 @@ actor SFTPConnection {
 
 struct HostKeyRejected: Error {}
 
-/// Trust on first use: no trusted key yet means "accept and report it"; otherwise the key must match.
+/// The key must match the trusted one. With none trusted yet it's reported and refused: signing in first would hand
+/// the password to a server nobody has confirmed.
 final class HostKeyCheck: NIOSSHClientServerAuthenticationDelegate, @unchecked Sendable {
     let trusted: String?
-    let onNewKey: (@Sendable (String) -> Void)?
     private(set) var mismatchFingerprint: String?
+    private(set) var unknownKey: String?
 
-    init(trusted: String?, onNewKey: (@Sendable (String) -> Void)?) {
+    init(trusted: String?) {
         self.trusted = trusted
-        self.onNewKey = onNewKey
     }
 
     func validateHostKey(hostKey: NIOSSHPublicKey, validationCompletePromise: EventLoopPromise<Void>) {
@@ -516,8 +646,8 @@ final class HostKeyCheck: NIOSSHClientServerAuthenticationDelegate, @unchecked S
                 validationCompletePromise.fail(HostKeyRejected())
             }
         } else {
-            onNewKey?(presented)
-            validationCompletePromise.succeed(())
+            unknownKey = presented
+            validationCompletePromise.fail(HostKeyRejected())
         }
     }
 
